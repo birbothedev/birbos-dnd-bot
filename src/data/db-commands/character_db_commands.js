@@ -91,3 +91,13 @@ export function updateCharacterBaseInfo(userId, characterId, name, race, level, 
     
     return row.changes;
 }
+
+export function changeCharacterActivityStatus(characterId, userId, isActiveInteger){
+    const row = db.prepare(`
+            UPDATE player_characters
+            SET is_active = ?
+            WHERE id = ? and user_id = ?
+        `).run(isActiveInteger, characterId, userId);
+    
+    return row.changes;
+}

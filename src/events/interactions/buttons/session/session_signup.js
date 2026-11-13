@@ -50,7 +50,7 @@ export default {
                 return await interaction.editReply({
                     components: [
                         new TextDisplayBuilder()
-                            .setContent('❌ Please add a character before attempting to sign up for this session!')
+                            .setContent('❌ Please add a active character before attempting to sign up for this session!')
                     ],
                     flags: [MessageFlags.IsComponentsV2, MessageFlags.Ephemeral]
                 });

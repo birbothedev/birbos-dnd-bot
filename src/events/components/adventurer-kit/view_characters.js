@@ -1,4 +1,4 @@
-import { ButtonBuilder, ButtonStyle, ContainerBuilder, SeparatorBuilder, SeparatorSpacingSize, TextDisplayBuilder, SectionBuilder } from "discord.js";
+import { ContainerBuilder, SeparatorBuilder, SeparatorSpacingSize, TextDisplayBuilder, SectionBuilder } from "discord.js";
 
 export function createViewCharactersComponent(activeCharacters, inactiveCharacters){
     const viewCharactersComponent = new ContainerBuilder()
@@ -24,18 +24,9 @@ export function createViewCharactersComponent(activeCharacters, inactiveCharacte
             )
         );
     } else {
-        viewCharactersComponent.addSectionComponents(
-            new SectionBuilder()
-                .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(activeCharactersText)
-                )
-                .setButtonAccessory(
-                    new ButtonBuilder()
-                        .setCustomId(`disable_active_characters`)
-                        .setLabel('Edit')
-                        .setStyle(ButtonStyle.Secondary)
-                )
-        );
+        viewCharactersComponent.addTextDisplayComponents(
+                new TextDisplayBuilder().setContent(activeCharactersText)
+            )
     }
     
 
@@ -54,18 +45,9 @@ export function createViewCharactersComponent(activeCharacters, inactiveCharacte
             )
         );
     } else {
-        viewCharactersComponent.addSectionComponents(
-            new SectionBuilder()
-                .addTextDisplayComponents(
-                    new TextDisplayBuilder().setContent(activeCharactersText)
-                )
-                .setButtonAccessory(
-                    new ButtonBuilder()
-                        .setCustomId(`disable_active_characters`)
-                        .setLabel('Edit')
-                        .setStyle(ButtonStyle.Secondary)
-                )
-        );
+        viewCharactersComponent.addTextDisplayComponents(
+            new TextDisplayBuilder().setContent(inActiveCharactersText)
+        )
     }
 
     viewCharactersComponent.addSeparatorComponents(

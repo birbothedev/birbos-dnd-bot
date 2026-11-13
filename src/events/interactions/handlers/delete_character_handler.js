@@ -10,9 +10,6 @@ export default {
         const characterInput = interaction.fields.getTextInputValue('delete_character_name');
         const deleteConfirmation = interaction.fields.getCheckboxGroup('delete_confirmation')[0];
 
-
-        // await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-
         const character = getCharacterByCharacterID(characterId, userId)
 
         if (deleteConfirmation === 'confirm' && character.character_name === characterInput){

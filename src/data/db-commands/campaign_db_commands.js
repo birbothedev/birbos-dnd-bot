@@ -61,3 +61,13 @@ export function getCampaignIDByCharacterID(characterId){
 
     return campaign;
 }
+
+export function changeCampaignActivityStatus(campaignId, userId, isActiveInteger){
+    const row = db.prepare(`
+            UPDATE campaigns
+            SET is_active = ?
+            WHERE id = ? and user_id = ?
+        `).run(isActiveInteger, campaignId, userId);
+    
+    return row.changes;
+}
