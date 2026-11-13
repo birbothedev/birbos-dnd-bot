@@ -8,13 +8,13 @@ export function createSessionSchedulerModal(activeCampaignsList){
         .setTitle('🗓️ Session Scheduler');
 
     const options = []
-        for (const campaign of activeCampaignsList){
-            const camp = new StringSelectMenuOptionBuilder()
-                .setLabel(campaign.name)
-                .setValue(String(campaign.id));
-            
-            options.push(camp);
-        }
+    for (const campaign of activeCampaignsList){
+        const camp = new StringSelectMenuOptionBuilder()
+            .setLabel(campaign.name)
+            .setValue(String(campaign.id));
+        
+        options.push(camp);
+    }
     
     // select campaign field
     const selectCampaginMenu = new StringSelectMenuBuilder()

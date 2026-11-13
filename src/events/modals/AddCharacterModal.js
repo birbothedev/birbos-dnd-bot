@@ -61,7 +61,7 @@ export function createCharacterModal(serverId){
     // select class field
     const selectClassMenu = new StringSelectMenuBuilder()
     .setCustomId('character_class_input')
-    .setPlaceholder('Select your class.')
+    .setPlaceholder('Select...')
     .addOptions(
         new StringSelectMenuOptionBuilder().setLabel('Artificer').setValue('artificer').setEmoji('⚙️'),
         new StringSelectMenuOptionBuilder().setLabel('Barbarian').setValue('barbarian').setEmoji('⚔️'),

@@ -1,9 +1,7 @@
 import { TextDisplayBuilder } from "discord.js";
-import { getCharacterByCharacterID, getCharactersByUserID } from "../../../../data/db-commands/character_db_commands.js";
+import { getCharactersByUserID } from "../../../../data/db-commands/character_db_commands.js";
 import { addSessionSignUpToDB, getSessionBySessionId, removeSessionSignUpFromDB } from "../../../../data/db-commands/sessions_db_commands.js";
-import { getCampaignByCampaignID } from "../../../../data/db-commands/campaign_db_commands.js";
-import { getAllSignUpsForSession } from "../../../../data/db-commands/sessions_db_commands.js";
-import { createSessionScheduleComponent } from "../../../components/session-schedule/session_schedule_component.js";
+import { updateSessionSchedulerComponent } from "../../../../helpers/helper-functions/misc_helper_functions.js";
 
 export default {
     customId: 'session_reg_character_dropdown:', 
@@ -15,13 +13,8 @@ export default {
         const userId = interaction.user.id;
         const selectedCharacter = interaction.values[0];
 
-        const date_formatted = `<t:${date}:F>`
-
             try {      
-
-                // look up characters in db here
                 const characters = getCharactersByUserID(userId);
-                const campaign = getCampaignByCampaignID(campaignId);
                 const session = getSessionBySessionId(sessionId);
 
                 const character = characters.find(
@@ -53,21 +46,7 @@ export default {
                     : `❌ There was an issue attempting to add the signup.`;
                 }
 
-                const signupCount = getAllSignUpsForSession(sessionId);
-
-                let signUpText =`### 👀 Current Attendees\n\n`;
-
-                if (signupCount.length >= 1){
-                    for (const count of signupCount){
-                        const character = getCharacterByCharacterID(count.attending_character_id, count.character_user_id_text);
-
-                        signUpText += `**${character.character_name}**: Level ${character.character_level} ${character.character_race} ${character.character_class}\n`
-                    }
-                } else {
-                    signUpText += "No characters currently registered to attend the session."
-                }
-
-                const updateContainer = createSessionScheduleComponent(campaign.name, date_formatted, session.description, campaignId, date, sessionId, signUpText);
+                const updateContainer = updateSessionSchedulerComponent(sessionId, campaignId, date);
 
                 const channel = await interaction.client.channels.fetch(session.scheduler_message_channel_id_text);
                 const message = await channel.messages.fetch(session.scheduler_message_id_text);

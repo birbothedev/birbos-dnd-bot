@@ -12,7 +12,7 @@ export default {
 
                 updateCharacterBackstory(userId, characterId, backstoryInput);
 
-                const confirmationMessage = `✅ Successfully updated the backstory!`
+                const confirmationMessage = `✅ Successfully updated your character's backstory!`
 
                 await interaction.update({
                     components: [

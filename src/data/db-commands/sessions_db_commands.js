@@ -49,12 +49,12 @@ export function addSessionSignUpToDB(sessionId, characterId, unixDateTime, userI
     return row.changes;
 }
 
-export function removeSessionSignUpFromDB(sessionId, characterId, unixDateTime, userId){
+export function removeSessionSignUpFromDB(sessionId, unixDateTime, userId){
     const row = db.prepare(`
             DELETE FROM session_attendees
-            WHERE session_id = ? and attending_character_id = ? and unix_date_time = ? and character_user_id = ?
+            WHERE session_id = ? and unix_date_time = ? and CAST(character_user_id AS INTEGER) = ?
             `).run(
-                sessionId, characterId, unixDateTime, userId);
+                sessionId, unixDateTime, userId);
     return row.changes;
 }
 

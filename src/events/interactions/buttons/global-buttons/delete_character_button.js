@@ -1,5 +1,5 @@
 import { MessageFlags } from "discord.js";
-import { createDeleteCharacterModal } from "../../modals/DeleteCharacterModal.js";
+import { createDeleteCharacterModal } from "../../../modals/global-modals/DeleteCharacterModal.js";
 
 export default {
     customId: 'character_delete:', 

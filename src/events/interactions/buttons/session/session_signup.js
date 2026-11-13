@@ -2,7 +2,7 @@ import { MessageFlags, TextDisplayBuilder } from "discord.js";
 import { createSessionRegistrationComponent } from "../../../components/session-schedule/session_registration.js";
 import { getActiveCharactersByUserID } from "../../../../data/db-commands/character_db_commands.js";
 import { getCampaignByCampaignID } from "../../../../data/db-commands/campaign_db_commands.js";
-import { getCurrentSignUpByUserID } from "../../../../data/db-commands/sessions_db_commands.js";
+import { getCurrentSignUpByUserID, getSessionBySessionId } from "../../../../data/db-commands/sessions_db_commands.js";
 
 export default {
     customId: 'session_signup_button:', 
@@ -18,10 +18,23 @@ export default {
         await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
 
         try {
+            const session = getSessionBySessionId(sessionId);
+            const allowedRoleId = session.allowed_role_id_text;
+
             const charactersList = getActiveCharactersByUserID(userId, 1);
             const campaign = getCampaignByCampaignID(campaignId);
 
             const findCurrentSignup = getCurrentSignUpByUserID(userId, sessionId, date);
+
+            if (!interaction.member.roles.cache.has(allowedRoleId)){
+                return await interaction.editReply({
+                    components: [
+                        new TextDisplayBuilder()
+                            .setContent('❌ You do not have permission to sign up for this session. Check with your DM to make sure you have the correct roles!')
+                    ],
+                    flags: [MessageFlags.IsComponentsV2, MessageFlags.Ephemeral]
+                });
+            }
 
             if (findCurrentSignup.length >= 1){
                 return await interaction.editReply({

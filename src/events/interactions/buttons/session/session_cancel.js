@@ -1,8 +1,7 @@
 import { MessageFlags, TextDisplayBuilder } from "discord.js";
-import { createSessionRegistrationComponent } from "../../../components/session-schedule/session_registration.js";
-import { getActiveCharactersByUserID } from "../../../../data/db-commands/character_db_commands.js";
-import { getCampaignByCampaignID } from "../../../../data/db-commands/campaign_db_commands.js";
-import { getCurrentSignUpByUserID } from "../../../../data/db-commands/sessions_db_commands.js";
+import { getActiveCharactersByUserID, getCharactersByUserID } from "../../../../data/db-commands/character_db_commands.js";
+import { getCurrentSignUpByUserID, getSessionBySessionId, removeSessionSignUpFromDB } from "../../../../data/db-commands/sessions_db_commands.js";
+import { updateSessionSchedulerComponent } from "../../../../helpers/helper-functions/misc_helper_functions.js";
 
 export default {
     customId: 'session_cancel_button:', 
@@ -13,14 +12,11 @@ export default {
         const date = interaction.customId.split(`:`)[2];
         const sessionId = interaction.customId.split(':')[3];
 
-        const date_formatted = `<t:${date}:F>`
-
         await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
 
         try {
             const charactersList = getActiveCharactersByUserID(userId, 1);
-            const campaign = getCampaignByCampaignID(campaignId);
-            
+            const session = getSessionBySessionId(sessionId);
             const findCurrentSignup = getCurrentSignUpByUserID(userId, sessionId, date);
 
             if (findCurrentSignup.length <= 0){
@@ -43,11 +39,44 @@ export default {
                 });
             } 
 
-            const component = createSessionRegistrationComponent(true, campaign.name, date_formatted, charactersList, date, sessionId, campaignId);
+            const characterId = findCurrentSignup[0].attending_character_id;
+            const characters = getCharactersByUserID(userId);
+            const character = characters.find(
+                char => char.id === characterId
+            );
+
+            if (!character) {
+                return await interaction.editReply({
+                    components: [
+                        new TextDisplayBuilder()
+                            .setContent('❌ Character not found in database.')
+                    ],
+                    flags: [MessageFlags.IsComponentsV2, MessageFlags.Ephemeral]
+                });
+            }
+
+            const removed = removeSessionSignUpFromDB(sessionId, date, userId);
+
+            const confirmationMessage = removed >= 1
+            ? `You have canceled **${character.character_name}'s** attendance!`
+            : `❌ There was an issue attempting to remove the signup.`;
+
+            const channel = await interaction.client.channels.fetch(session.scheduler_message_channel_id_text);
+            const message = await channel.messages.fetch(session.scheduler_message_id_text);
+
+            const updateContainer = updateSessionSchedulerComponent(sessionId, campaignId, date);
+
+            await message.edit({
+                components: [updateContainer],
+                flags: [MessageFlags.IsComponentsV2]
+            });
 
             await interaction.editReply({
-                components: [component],
-                flags: [MessageFlags.IsComponentsV2]
+                components: [
+                    new TextDisplayBuilder()
+                        .setContent(confirmationMessage)
+                ],
+                flags: [MessageFlags.IsComponentsV2, MessageFlags.Ephemeral]
             });
 
         } catch (err) {

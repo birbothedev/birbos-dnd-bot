@@ -22,9 +22,6 @@ export default {
         const first = allowedRole.first();
         const allowedRoleId = first.id;
 
-        console.log("first id: ", ATTENDANCE_CHANNEL_ID);
-
-
         const isValidTime = /^([01]?[0-9]|2[0-3]):[0-5][0-9]$/.test(timeInput);
         const isValidDate = /^\d{4}-\d{2}-\d{2}$/.test(dateInput);
 
@@ -54,8 +51,6 @@ export default {
                     components: [component],
                     flags: MessageFlags.IsComponentsV2
                 });
-
-                console.log("second id: ", ATTENDANCE_CHANNEL_ID);
 
                 addMessageIdToDB(message.id, ATTENDANCE_CHANNEL_ID, sessionId, unix_date);
                 

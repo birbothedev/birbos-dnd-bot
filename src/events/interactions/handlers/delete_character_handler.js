@@ -1,4 +1,4 @@
-import { MessageFlags } from "discord.js";
+import { MessageFlags, TextDisplayBuilder } from "discord.js";
 import { deleteCharacterFromDB, getCharacterByCharacterID } from "../../../data/db-commands/character_db_commands.js";
 
 export default {
@@ -11,7 +11,7 @@ export default {
         const deleteConfirmation = interaction.fields.getCheckboxGroup('delete_confirmation')[0];
 
 
-        await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+        // await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
         const character = getCharacterByCharacterID(characterId, userId)
 
@@ -19,22 +19,31 @@ export default {
 
             try {       
                 deleteCharacterFromDB(characterId, userId);
-                await interaction.editReply({
-                    content: "✅ Successfully deleted character from the database."
+                await interaction.update({
+                    components: [
+                        new TextDisplayBuilder()
+                            .setContent("✅ Successfully deleted character from the database.")
+                    ]
                 });
                 
             } catch (error) {
                 console.error("Modal submit error: ", error);
 
-                await interaction.editReply({
-                    content: '❌ Something went wrong. Please wait a moment and try again!'
+                await interaction.update({
+                    components: [
+                        new TextDisplayBuilder()
+                            .setContent('❌ Something went wrong. Please wait a moment and try again!')
+                    ]
                 });
             }
 
         } else {
-            interaction.editReply({
-                content: `⚠️ Character not deleted. Please be sure to fill out all required fields and to write the name exactly how it is listed.`
-            });
+            await interaction.update({
+                    components: [
+                        new TextDisplayBuilder()
+                            .setContent(`⚠️ Character not deleted. Please be sure to fill out all required fields and to write the name exactly how it is listed.`)
+                    ]
+                });
         }
     }
 };

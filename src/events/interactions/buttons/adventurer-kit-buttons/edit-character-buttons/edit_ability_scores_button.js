@@ -10,7 +10,6 @@ export default {
     async execute(interaction) {
         const characterId = interaction.customId.split(':')[1];
         const userId = interaction.user.id;
-        const pageId = 1;
 
         try {
 

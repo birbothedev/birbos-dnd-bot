@@ -80,3 +80,14 @@ export function updateCharacterBackstory(userId, characterId, backstory){
     
     return row.changes;
 }
+
+export function updateCharacterBaseInfo(userId, characterId, name, race, level, classInput){
+    const row = db.prepare(`
+            UPDATE player_characters
+            SET character_name = ?, character_level = ?,
+            character_class = ?, character_race = ?
+            WHERE id = ? and user_id = ?
+        `).run(name, level, classInput, race, characterId, userId);
+    
+    return row.changes;
+}

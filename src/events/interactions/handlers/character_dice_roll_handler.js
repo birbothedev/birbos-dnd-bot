@@ -3,6 +3,8 @@ import { MessageFlags } from "discord.js";
 import { DM_USER_ID, DICE_CHANNEL_ID } from "../../../data/Globals.js";
 import { roll_dice } from "../../../data/HelperFunctions.js";
 
+// prof bonus is floor((level-1)/4)+2, expertise is double prof bonus
+
 export default {
     customId: 'character_dice_roller_modal', 
     type: 'modal',
