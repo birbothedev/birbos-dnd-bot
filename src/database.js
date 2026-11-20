@@ -55,12 +55,24 @@ db.prepare(`CREATE TABLE IF NOT EXISTS player_characters (
 //table to store all npcs
 db.prepare(`CREATE TABLE IF NOT EXISTS np_characters (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    campaign_id INTEGER NOT NULL,
+    campaign_id INTEGER,
+    user_id INTEGER NOT NULL,
+    username TEXT NOT NULL,
     character_name TEXT NOT NULL,
     character_level INTEGER NOT NULL,
     character_class TEXT NOT NULL,
     character_multiclass TEXT,
-    character_race TEXT NOT NULL,
+    character_race TEXT,
+    character_backstory TEXT NOT NULL,
+    strength INTEGER,
+    dexterity INTEGER,
+    constitution INTEGER,
+    intelligence INTEGER,
+    wisdom INTEGER,
+    charisma INTEGER,
+    health_points INTEGER,
+    armor_class INTEGER,
+    speed INTEGER,
     is_active INTEGER DEFAULT 1, 
     FOREIGN KEY (campaign_id) REFERENCES campaigns(id)
     )
@@ -88,5 +100,44 @@ db.prepare(`CREATE TABLE IF NOT EXISTS session_scheduler (
     scheduler_message_channel_id INTEGER,
     scheduler_message_id INTEGER,
     FOREIGN KEY (campaign_id) REFERENCES campaigns(id)
+    )
+`).run();
+
+// per server profile for players
+db.prepare(`CREATE TABLE IF NOT EXISTS player_tavern_profile (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    server_id INTEGER NOT NULL,
+    player_display_name TEXT NOT NULL,
+    player_bio_description TEXT,
+    gold_count INTEGER NOT NULL DEFAULT 0,
+    xp_count INTEGER NOT NULL DEFAULT 0,
+    player_level INTEGER NOT NULL DEFAULT 1, 
+    quests_completed_count INTEGER NOT NULL DEFAULT 0,
+    games_won_count INTEGER NOT NULL DEFAULT 0,
+    duels_won_count INTEGER NOT NULL DEFAULT 0
+    )
+`).run();
+
+db.prepare(`CREATE TABLE IF NOT EXISTS player_inventory (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    server_id INTEGER NOT NULL,
+    player_profile_id INTEGER NOT NULL,
+    item_id INTEGER NOT NULL,
+    FOREIGN KEY (player_profile_id) REFERENCES player_tavern_profile(id),
+    FOREIGN KEY (item_id) REFERENCES all_items_table(id)
+    )
+`).run();
+
+db.prepare(`CREATE TABLE IF NOT EXISTS all_items_table (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    added_by_user_id INTEGER NOT NULL,
+    item_name TEXT NOT NULL,
+    item_description TEXT NOT NULL,
+    item_rarity TEXT NOT NULL,
+    item_price INTEGER NOT NULL,
+    is_consumable INTEGER NOT NULL,
+    consumable_effects TEXT NOT NULL
     )
 `).run();

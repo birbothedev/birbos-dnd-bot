@@ -2,6 +2,7 @@ import { getSessionBySessionId, getAllSignUpsForSession } from "../../data/db-co
 import { createSessionScheduleComponent } from "../../events/components/session-schedule/session_schedule_component.js";
 import { getCampaignByCampaignID } from "../../data/db-commands/campaign_db_commands.js";
 import { getCharacterByCharacterID } from "../../data/db-commands/character_db_commands.js";
+import { getProfileByUserAndServerID } from "../../data/db-commands/player_profile_db_commands.js";
 
 
 export function updateSessionSchedulerComponent(sessionId, campaignId, unixDate){
@@ -23,6 +24,16 @@ export function updateSessionSchedulerComponent(sessionId, campaignId, unixDate)
         signUpText += "No characters currently registered to attend the session."
     }
 
-    return createSessionScheduleComponent(campaign.name, date_formatted, session.description, campaignId, unixDate, sessionId, signUpText);
+    return createSessionScheduleComponent(campaign.name, date_formatted, session.session_description, campaignId, unixDate, sessionId, signUpText);
 
+}
+
+export function checkForPlayerServerProfile(userId, serverId){
+    const player = getProfileByUserAndServerID(userId, serverId);
+
+    if (!player){
+        return false;
+    }
+
+    return true;
 }
