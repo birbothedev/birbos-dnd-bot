@@ -22,8 +22,8 @@ export function createPlayerProfileModal(){
     const bioInput = new TextInputBuilder()
         .setCustomId('profile_bio_input')
         .setStyle(TextInputStyle.Paragraph)
-        .setPlaceholder(`Enter text. Max 500 characters.`)
-        .setMaxLength(500)
+        .setPlaceholder(`Enter text. Max 250 characters.`)
+        .setMaxLength(250)
         .setMinLength(1)
         .setRequired(false);
     const bioInputLabel = new LabelBuilder()

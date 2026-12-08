@@ -33,7 +33,7 @@ export function checkForPlayerServerProfile(userId, serverId){
 
     if (!player){
         return false;
-    }
+    } 
 
     return true;
 }

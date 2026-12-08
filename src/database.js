@@ -11,12 +11,13 @@ export const db = new Database(
 
 // write ahead logging, writes go into a separate file and are merged into the DB later (safer and prevents reads from blocking writes)
 db.pragma("journal_mode = WAL");
+db.pragma('foreign_keys = ON');
 
 //table to store all campaigns
 db.prepare(`
     CREATE TABLE IF NOT EXISTS campaigns (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id INTEGER NOT NULL,
+    user_id TEXT NOT NULL,
     server_id INTEGER NOT NULL,
     name TEXT NOT NULL,
     description TEXT,
@@ -56,7 +57,7 @@ db.prepare(`CREATE TABLE IF NOT EXISTS player_characters (
 db.prepare(`CREATE TABLE IF NOT EXISTS np_characters (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     campaign_id INTEGER,
-    user_id INTEGER NOT NULL,
+    user_id TEXT NOT NULL,
     username TEXT NOT NULL,
     character_name TEXT NOT NULL,
     character_level INTEGER NOT NULL,
@@ -93,7 +94,7 @@ db.prepare(`CREATE TABLE IF NOT EXISTS session_attendees (
 db.prepare(`CREATE TABLE IF NOT EXISTS session_scheduler (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     campaign_id INTEGER NOT NULL,
-    dm_id INTEGER NOT NULL,
+    dm_id TEXT NOT NULL,
     unix_date_time INTEGER NOT NULL,
     allowed_role_id INTEGER NOT NULL,
     session_description TEXT,
@@ -103,11 +104,11 @@ db.prepare(`CREATE TABLE IF NOT EXISTS session_scheduler (
     )
 `).run();
 
-// per server profile for players
+// profiles are per server, no need to store server ID in games tables
 db.prepare(`CREATE TABLE IF NOT EXISTS player_tavern_profile (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id INTEGER NOT NULL,
-    server_id INTEGER NOT NULL,
+    user_id TEXT NOT NULL,
+    server_id TEXT NOT NULL,
     player_display_name TEXT NOT NULL,
     player_bio_description TEXT,
     gold_count INTEGER NOT NULL DEFAULT 0,
@@ -115,14 +116,17 @@ db.prepare(`CREATE TABLE IF NOT EXISTS player_tavern_profile (
     player_level INTEGER NOT NULL DEFAULT 1, 
     quests_completed_count INTEGER NOT NULL DEFAULT 0,
     games_won_count INTEGER NOT NULL DEFAULT 0,
-    duels_won_count INTEGER NOT NULL DEFAULT 0
+    total_games_lost_count INTEGER DEFAULT 0,
+    duels_won_count INTEGER NOT NULL DEFAULT 0,
+    total_duels_lost_count INTEGER DEFAULT 0,
+    blackjack_games_won_count INTEGER DEFAULT 0
     )
 `).run();
 
 db.prepare(`CREATE TABLE IF NOT EXISTS player_inventory (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id INTEGER NOT NULL,
-    server_id INTEGER NOT NULL,
+    user_id TEXT NOT NULL,
+    server_id TEXT NOT NULL,
     player_profile_id INTEGER NOT NULL,
     item_id INTEGER NOT NULL,
     FOREIGN KEY (player_profile_id) REFERENCES player_tavern_profile(id),
@@ -132,7 +136,7 @@ db.prepare(`CREATE TABLE IF NOT EXISTS player_inventory (
 
 db.prepare(`CREATE TABLE IF NOT EXISTS all_items_table (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    added_by_user_id INTEGER NOT NULL,
+    added_by_user_id TEXT NOT NULL,
     item_name TEXT NOT NULL,
     item_description TEXT NOT NULL,
     item_rarity TEXT NOT NULL,
@@ -141,3 +145,34 @@ db.prepare(`CREATE TABLE IF NOT EXISTS all_items_table (
     consumable_effects TEXT NOT NULL
     )
 `).run();
+
+// game outcome: 1 for player win, 0 for dealer win
+db.prepare(`CREATE TABLE IF NOT EXISTS running_blackjack_games (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    profile_id TEXT NOT NULL,
+    user_id TEXT NOT NULL,
+    current_bet_amount INTEGER NOT NULL,
+    shuffled_deck TEXT,
+    game_phase INTEGER DEFAULT 0,
+    player_cards TEXT,
+    dealer_cards TEXT,
+    game_is_active INTEGER DEFAULT 1, 
+    game_outcome INTEGER,
+    FOREIGN KEY (profile_id) REFERENCES player_tavern_profile(id)
+    )
+`).run();
+
+// db.prepare(`
+//     ALTER TABLE running_blackjack_games
+//     DROP COLUMN game_phase
+// `).run();
+
+// db.prepare(`
+//     ALTER TABLE player_tavern_profile
+//     ADD COLUMN total_duels_lost_count INTEGER DEFAULT 0
+// `).run();
+
+// db.prepare(`
+//     ALTER TABLE running_blackjack_games
+//     ADD COLUMN dealer_cards TEXT
+// `).run();
