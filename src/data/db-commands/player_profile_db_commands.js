@@ -4,7 +4,7 @@ export function getProfileByUserAndServerID(userId, serverId){
     const profile = db.prepare(`
         SELECT *
         FROM player_tavern_profile
-        WHERE user_id = ? and server_id = ?
+        WHERE CAST(user_id AS INTEGER) = ? and CAST(server_id AS INTEGER) = ?
     `).get(userId, serverId);
 
     return profile;

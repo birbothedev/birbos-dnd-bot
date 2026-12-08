@@ -30,15 +30,6 @@ export function updateBlackJackDeckAfterDealingCards(gameId, userId, profileId, 
     return row.changes;
 }
 
-export function updateBlackJackGamePhase(gameId, userId, profileId, gamePhaseINT){
-    const row = db.prepare(`
-            UPDATE running_blackjack_games
-            SET game_phase = ?
-            WHERE id = ? and user_id = ? and profile_id = ?
-        `).run(gamePhaseINT, gameId, userId, profileId);
-    return row.changes;
-}
-
 export function updatePlayerBlackJackCards(gameId, userId, profileId,  cards){
     const row = db.prepare(`
             UPDATE running_blackjack_games

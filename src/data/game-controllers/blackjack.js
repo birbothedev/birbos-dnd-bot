@@ -187,7 +187,7 @@ export async function deterimineDealerOutcome(interaction, userId, serverId, dea
             dealerCards.push(newCard[0]);
             updateDealerBlackJackCards(currentGame.id, userId, playerProfile.id, dealerCards);
 
-            dealerScore = calculateHandScore(dealerCards);
+            dealerScore = calculateHandScore(de0.ActionRowBuilderalerCards);
         }
 
         if (dealerScore === 21 && playerScore < 21){
@@ -223,6 +223,22 @@ export async function deterimineDealerOutcome(interaction, userId, serverId, dea
         }
 
         if (dealerScore > 21 && playerScore < 21){
+            const formattedDealerHand = formatAndDisplayHand(dealerCards);
+            const formattedPlayerCards = formatAndDisplayHand(playerCards);
+
+            component = blackJackGamePhasesComponent(playerProfile.id, 1, formattedPlayerCards, formattedDealerHand, currentGame.current_bet_amount);
+
+            blackJackGameOverResetFunctions(currentGame, userId, serverId, playerProfile, 1, 0);
+
+            component.addActionRowComponents(playAgainRow);
+
+            return await interaction.update({
+                components: [component],
+                flags: [MessageFlags.IsComponentsV2, MessageFlags.Ephemeral]
+            }); 
+        }
+
+        if (dealerScore > 21 && playerScore === 21){
             const formattedDealerHand = formatAndDisplayHand(dealerCards);
             const formattedPlayerCards = formatAndDisplayHand(playerCards);
 

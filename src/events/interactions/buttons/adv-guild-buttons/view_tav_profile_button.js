@@ -11,7 +11,7 @@ export default {
         
         const profile = getProfileByUserAndServerID(userId, serverId);
 
-        const component = createPlayerProfileComponent(profile.id, profile.player_display_name, profile.player_level, profile.player_bio_description, profile.gold_count, profile.xp_count, "items list", profile.games_won_count, profile.quests_completed_count, profile.duels_won_count);
+        const component = createPlayerProfileComponent(profile, serverId);
 
         try {
             await interaction.update({

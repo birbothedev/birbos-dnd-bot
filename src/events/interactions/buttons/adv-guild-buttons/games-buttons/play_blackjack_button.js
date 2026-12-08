@@ -5,7 +5,7 @@ import { getProfileByUserAndServerID } from "../../../../../data/db-commands/pla
 import { checkForExistingBlackJackGame } from "../../../../../data/db-commands/games-db/blackjack_commands.js";
 
 export default {
-    customId: 'tavern_games', 
+    customId: 'play_blackjack_button', 
     type: 'button',
     async execute(interaction) {
         const userId = interaction.user.id;

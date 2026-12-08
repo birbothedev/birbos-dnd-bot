@@ -134,6 +134,17 @@ db.prepare(`CREATE TABLE IF NOT EXISTS player_inventory (
     )
 `).run();
 
+db.prepare(`CREATE TABLE IF NOT EXISTS player_quests (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    player_profile_id INTEGER NOT NULL,
+    quest_id INTEGER NOT NULL,
+    is_completed INTEGER NOT NULL DEFAULT 0,
+    is_active INTEGER NOT NULL DEFAULT 1,
+    FOREIGN KEY (player_profile_id) REFERENCES player_tavern_profile(id),
+    FOREIGN KEY (quest_id) REFERENCES quests_table(id)
+    )
+`).run();
+
 db.prepare(`CREATE TABLE IF NOT EXISTS all_items_table (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     added_by_user_id TEXT NOT NULL,
@@ -146,14 +157,26 @@ db.prepare(`CREATE TABLE IF NOT EXISTS all_items_table (
     )
 `).run();
 
-// game outcome: 1 for player win, 0 for dealer win
+// game outcome: 1 for player win, 2 for dealer win, 3 for tie
+db.prepare(`CREATE TABLE IF NOT EXISTS quests_table (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id TEXT NOT NULL,
+    server_id TEXT NOT NULL,
+    xp_reward INTEGER NOT NULL,
+    gold_reward INTEGER NOT NULL,
+    quest_name TEXT NOT NULL,
+    quest_description TEXT NOT NULL,
+    is_active INTEGER DEFAULT 1 
+    )
+`).run();
+
+// game outcome: 1 for player win, 2 for dealer win, 3 for tie
 db.prepare(`CREATE TABLE IF NOT EXISTS running_blackjack_games (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     profile_id TEXT NOT NULL,
     user_id TEXT NOT NULL,
     current_bet_amount INTEGER NOT NULL,
     shuffled_deck TEXT,
-    game_phase INTEGER DEFAULT 0,
     player_cards TEXT,
     dealer_cards TEXT,
     game_is_active INTEGER DEFAULT 1, 
@@ -168,11 +191,11 @@ db.prepare(`CREATE TABLE IF NOT EXISTS running_blackjack_games (
 // `).run();
 
 // db.prepare(`
-//     ALTER TABLE player_tavern_profile
-//     ADD COLUMN total_duels_lost_count INTEGER DEFAULT 0
+//     ALTER TABLE quests_table
+//     ADD COLUMN gold_reward INTEGER NOT NULL
 // `).run();
 
 // db.prepare(`
-//     ALTER TABLE running_blackjack_games
-//     ADD COLUMN dealer_cards TEXT
+//     ALTER TABLE quests_table
+//     ADD COLUMN quest_description TEXT NOT NULL
 // `).run();
