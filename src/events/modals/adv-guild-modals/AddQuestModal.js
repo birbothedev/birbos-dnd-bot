@@ -9,7 +9,7 @@ export function createAddQuestModal(){
     const questDisplayerName = new TextInputBuilder()
         .setCustomId('quest_name_input')
         .setStyle(TextInputStyle.Short)
-        .setPlaceholder(`Enter text...`)
+        .setPlaceholder(`A Cool Quest Name`)
         .setMaxLength(60)
         .setMinLength(1)
         .setRequired(true);
@@ -21,7 +21,7 @@ export function createAddQuestModal(){
     const descInput = new TextInputBuilder()
         .setCustomId('quest_description_input')
         .setStyle(TextInputStyle.Paragraph)
-        .setPlaceholder(`Enter text. Max 150 characters.`)
+        .setPlaceholder(`Roll 3 Nat 20s in a single session!`)
         .setMaxLength(150)
         .setMinLength(1)
         .setRequired(true);

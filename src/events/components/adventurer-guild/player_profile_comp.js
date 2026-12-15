@@ -26,6 +26,7 @@ export function createPlayerProfileComponent(profile, serverId){
                     .setCustomId(`player_information_edit:${profile.id}`)
                     .setLabel('Edit')
                     .setStyle(ButtonStyle.Secondary)
+
             )
     );
 
@@ -62,19 +63,17 @@ export function createPlayerProfileComponent(profile, serverId){
 
     if (questList.length >= 1){
         const options = []
-        for (const quest of questList){
+        for (const quest of questList.slice(0, 25)){
             const q = getServerQuestByQuestId(serverId, quest.quest_id);
-            console.log(q);
-            console.log(q.quest_name);
-            console.log(q.id);
             const op = new StringSelectMenuOptionBuilder()
                 .setLabel(`${q.quest_name}`)
                 .setValue(`${q.id}`)
             
             options.push(op)
         }
+
         const dropdown = new StringSelectMenuBuilder()
-            .setCustomId('quest_list_dropdown')
+            .setCustomId(`quest_list_dropdown:${profile.id}`)
             .setPlaceholder('Select a quest...')
             .addOptions(options)
         

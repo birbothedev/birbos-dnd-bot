@@ -22,7 +22,7 @@ export function getActiveQuestsInServer(serverId, player_profile_id){
             AND player_quests.player_profile_id = ?
         )
         ORDER BY id DESC 
-        LIMIT 13
+        LIMIT 6
     `).all(serverId, player_profile_id);
 
     return recentRows;
@@ -64,4 +64,31 @@ export function getServerQuestByQuestId(serverId, questId){
     `).get(serverId, questId);
 
     return row;
+}
+
+export function deleteQuestFromServer(serverId, questId, userId){
+    const row = db.prepare(`
+        DELETE FROM quests_table 
+        WHERE CAST(server_id AS INTEGER) = ? and id = ? and CAST(user_id AS INTEGER) = ?
+    `).run(serverId, questId, userId);
+
+    return row.changes;
+}
+
+export function deleteQuestFromProfile(profileId, questId){
+    const row = db.prepare(`
+        DELETE FROM player_quests 
+        WHERE player_profile_id = ? and quest_id = ?
+    `).run(profileId, questId);
+
+    return row.changes;
+}
+
+export function deleteQuestFrom_ALL_Profiles(questId){
+    const row = db.prepare(`
+        DELETE FROM player_quests 
+        WHERE quest_id = ?
+    `).run(questId);
+
+    return row.changes;
 }

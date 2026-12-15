@@ -187,7 +187,7 @@ export async function deterimineDealerOutcome(interaction, userId, serverId, dea
             dealerCards.push(newCard[0]);
             updateDealerBlackJackCards(currentGame.id, userId, playerProfile.id, dealerCards);
 
-            dealerScore = calculateHandScore(de0.ActionRowBuilderalerCards);
+            dealerScore = calculateHandScore(dealerCards);
         }
 
         if (dealerScore === 21 && playerScore < 21){

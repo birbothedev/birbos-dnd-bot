@@ -1,6 +1,8 @@
-import { TextDisplayBuilder } from "discord.js";
-import { addPlayerTavernProfileToDB } from "../../../../data/db-commands/player_profile_db_commands.js";
-import { addActiveQuestToDB } from "../../../../data/db-commands/games-db/quests_commands.js";
+import { ActionRowBuilder, TextDisplayBuilder, MessageFlags } from "discord.js";
+import { getProfileByUserAndServerID } from "../../../../data/db-commands/player_profile_db_commands.js";
+import { addActiveQuestToDB, getActiveQuestsInServer } from "../../../../data/db-commands/games-db/quests_commands.js";
+import { createQuestBoardComponent } from "../../../components/adventurer-guild/quest_board_comp.js";
+import { createAddQuestButton } from "../../../../helpers/games-helpers/quests/quests_buttons.js";
 
 export default {
     customId: 'add_quest_modal', 
@@ -34,11 +36,19 @@ export default {
 
                 addActiveQuestToDB(userId, serverId, xpReward, goldReward, questDisplayName, descInput);
 
+                const playerProfile = getProfileByUserAndServerID(userId, serverId);
+                
+                const questList = getActiveQuestsInServer(serverId, playerProfile.id);
+
+                const component = createQuestBoardComponent(questList);
+                const row = new ActionRowBuilder()
+                    .addComponents(createAddQuestButton());
+                
+                component.addActionRowComponents(row);
+
                 await interaction.update({
-                    components: [
-                        new TextDisplayBuilder()
-                            .setContent(`✅ Successfully added **${questDisplayName}** to the database!`)
-                    ]
+                    components: [component],
+                    flags: [MessageFlags.IsComponentsV2, MessageFlags.Ephemeral]
                 });
                 
             } catch (error) {
