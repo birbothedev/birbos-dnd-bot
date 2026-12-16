@@ -17,3 +17,6 @@ databases/
 # json stuff
 databases/campaigns-database.sqlite-shm
 databases/campaigns-database.sqlite-wal
+
+# configs
+fix-imports.js
